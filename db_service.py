@@ -1,0 +1,66 @@
+import sqlite3
+
+class SQLiteDBHandler:
+    
+    _instance = None
+
+    def __new__(cls, *args, **kwargs):
+        if not cls._instance:
+            cls._instance = super(SQLiteDBHandler, cls).__new__(cls)
+        return cls._instance
+
+    def __init__(self, db_name="database.db"):
+        if not hasattr(self, "_initialized"):
+            self.db_name = db_name
+            self._create_table()
+            self._initialized = True
+
+    def _create_table(self):
+        
+        with sqlite3.connect(self.db_name) as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS viewed (
+                    id INTEGER,
+                    price INTEGER
+                )
+                """
+            )
+            conn.commit()
+
+    def add_record(self, ad):
+        
+
+        with sqlite3.connect(self.db_name) as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "INSERT INTO viewed (id, price) VALUES (?, ?)",
+                (ad.id, ad.priceDetailed.value),
+            )
+            conn.commit()
+
+    def add_record_from_page(self, ads):
+        
+        records = [(ad.id, ad.priceDetailed.value) for ad in ads]
+
+        with sqlite3.connect(self.db_name) as conn:
+            cursor = conn.cursor()
+            cursor.executemany(
+                """
+                INSERT OR REPLACE INTO viewed (id, price)
+                VALUES (?, ?)
+                """,
+                records,
+            )
+            conn.commit()
+
+    def record_exists(self, record_id, price):
+        
+        with sqlite3.connect(self.db_name) as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT 1 FROM viewed WHERE id = ? AND price = ?",
+                (record_id, price),
+            )
+            return cursor.fetchone() is not None

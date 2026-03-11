@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  bot:
+    build: .
+    container_name: clothes-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      # Сохранение базы данных
+      - bot-data:/app
+      # Сохранение cookies и кэша браузеров
+      - browser-data:/ms-playwright
+    environment:
+      - TZ=Europe/Moscow
+    # Ограничение ресурсов
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+
+volumes:
+  bot-data:
+    name: clothes-bot-data
+  browser-data:
+    name: clothes-bot-browser-data

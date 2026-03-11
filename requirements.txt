@@ -1,0 +1,12 @@
+aiogram==3.14.0
+aiohttp-socks
+sqlalchemy
+aiosqlite
+pydantic-settings
+playwright
+selenium
+httpx
+requests
+curl-cffi
+loguru
+playwright-stealth
